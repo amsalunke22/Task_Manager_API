@@ -1,0 +1,21 @@
+# Python virtual environment
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Secrets
+.env
+.env.*
+
+# IDE settings
+.idea/
+.vscode/
+
+# Logs
+*.log
+
+# Local SQLite database
+db.sqlite3
