@@ -1,0 +1,112 @@
+          description: Nonempty natural-language instruction
+    PaginatedTaskList:
+      type: object
+      required: [count, next, previous, results]
+      properties:
+        count:
+          type: integer
+          minimum: 0
+        next:
+          type: string
+          format: uri
+          nullable: true
+        previous:
+          type: string
+          format: uri
+          nullable: true
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Task'
+    ErrorDetail:
+      type: object
+      required: [field, issue]
+      properties:
+        field:
+          type: string
+        issue:
+          type: string
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, details]
+          properties:
+            code:
+              type: string
+              example: VALIDATION_ERROR
+            message:
+              type: string
+              example: Validation failed
+            details:
+              type: array
+              items:
+                $ref: '#/components/schemas/ErrorDetail'
+      example:
+        error:
+          code: VALIDATION_ERROR
+          message: Validation failed
+          details:
+            - field: title
+              issue: must not be empty
+
+  responses:
+    TaskOK:
+      description: Task retrieved or updated successfully
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Task'
+    TaskCreated:
+      description: Task created successfully
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Task'
+    TaskArray:
+      description: Array of direct subtasks (not paginated)
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/Task'
+    PaginatedTasks:
+      description: Paginated task list
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/PaginatedTaskList'
+    BadRequest:
+      description: Malformed request or validation error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    NotFound:
+      description: Task or requested page not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    IdempotencyConflict:
+      description: Key already used with a different request (422)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error:
+              code: IDEMPOTENCY_CONFLICT
+              message: Idempotency key was already used with a different request
+              details:
+                - field: Idempotency-Key
+                  issue: Key already used
+    GenerationError:
+      description: Parser/generator failed or produced invalid structured data
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
